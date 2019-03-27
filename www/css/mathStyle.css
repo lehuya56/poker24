@@ -1,0 +1,541 @@
+audio {
+  position: fixed;
+  top: -200px;
+}
+/* #a {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  grid-column: 2/3;
+  grid-row: 2/4;
+} */
+button {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background-color: inherit;
+}
+#computer {
+  grid-column: 3/4;
+  grid-row: 1/3;
+  opacity: 0.9;
+}
+
+.jackCards {
+  display: flex;
+  justify-content: space-around;
+  grid-column-gap: 1px;
+  grid-column: 1/-1;
+  grid-row: 3/-1;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+.img_align {
+  display: grid;
+  grid-gap: 2px;
+  grid-column: 1/3;
+  grid-row: 2/3;
+  grid-template-columns: 1fr 1fr 3fr 1fr 1fr;
+  grid-template-rows: auto auto 200px;
+}
+#firstCard,
+#secondCard,
+#thirdCard,
+#fourthCard {
+  grid-column: 33%;
+}
+
+.doMath {
+  grid-column: 2/3;
+  grid-row: 1/2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+/* #begin {
+  /* grid-column: 2/3;
+  grid-row: 1/3;
+  left: 30px; */
+/* display: flex;
+  align-items: baseline;
+  z-index: 2;
+}
+#unDo { */
+/* grid-column: 1/2;
+  grid-row: 1/3; */
+/* display: flex;
+  background-color: inherit;
+} */
+
+#operators {
+  /*child of .img_align */
+  grid-column: 3/3;
+  grid-row: 1/2;
+  grid-gap: 2px 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* margin: 0 auto; */
+  /* grid-template-columns: repeat(6, 70px);
+  grid-template-rows: 50px 60px; */
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 20% auto 20%;
+  grid-template-rows: 40% 50% 10%;
+  opacity: 1;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5));
+  /* background-image: url("../img/background6.jpg"); */
+  background-size: cover;
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+  margin: 0 auto;
+  background-color: #4e9e47;
+}
+
+#timer {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  justify-content: space-between;
+  width: 100vw;
+}
+
+/*
+  ##Device = Desktops
+  ##Screen = 1281px to higher resolution desktops
+*/
+
+@media (min-width: 1281px) {
+  #slogan {
+    margin-top: auto;
+    grid-column: 1/-1;
+    grid-row: 0/1;
+    grid-auto-flow: row dense;
+    text-align: center;
+    font-size: 60px;
+    font-family: fantasy;
+    color: #5fe43f;
+    font-style: oblique;
+  }
+  /* #timer {
+    display: flex;
+    justify-content: space-between;
+  } */
+  #value {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+
+  #rank {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: 200px;
+  }
+  .input {
+    /*child of .img_align */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 100;
+    grid-column: 3/3;
+    grid-row: 2/3;
+    grid-gap: 1px;
+    color: blue;
+    background-color: oblique;
+    margin: 0 auto;
+    opacity: 0.5;
+  }
+
+  #result {
+    color: blue;
+    z-index: 3;
+    border: outset 7px solid white;
+    -webkit-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 30px;
+    text-align: center;
+    height: 40px;
+    width: 250px;
+  }
+}
+/*
+  ##Device = Laptops, Desktops
+  ##Screen = B/w 1025px to 1280px
+*/
+
+@media (min-width: 1025px) and (max-width: 1280px) {
+  #slogan {
+    margin-top: auto;
+    grid-column: 1/-1;
+    grid-row: 0/1;
+    grid-auto-flow: row dense;
+    text-align: center;
+    font-size: 30px;
+    font-family: fantasy;
+    color: #5fe43f;
+    font-style: oblique;
+  }
+  /* #timer {
+    display: flex;
+    justify-content: space-between;
+  } */
+  #value {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+
+  #rank {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: 200px;
+  }
+}
+.input {
+  /* child of .img_align */
+  */display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-family: inherit;
+  font-weight: 100;
+  grid-column: 3/3;
+  grid-row: 2/3;
+  grid-gap: 1px;
+  color: blue;
+  background-color: oblique;
+  margin: 0 auto;
+  opacity: 0.5;
+}
+
+#result {
+  color: blue;
+  z-index: 3;
+  border: outset 7px solid white;
+  -webkit-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+    0 0 16px rgba(0, 0, 0, 0.1);
+  -moz-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 30px;
+  text-align: center;
+  height: 40px;
+  width: 350px;
+}
+/* // ##Device = Tablets, Ipads (portrait)
+  // ##Screen = B/w 768px to 1024px */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  #slogan {
+    margin-top: auto;
+    grid-column: 1/-1;
+    grid-row: 0/1;
+    grid-auto-flow: row dense;
+    text-align: center;
+    font-size: 60px;
+    font-family: fantasy;
+    color: #5fe43f;
+    font-style: oblique;
+  }
+  /* #timer {
+    display: flex;
+    position: absolute;
+    bottom: 0;
+    justify-content: space-between;
+  } */
+  #value {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+
+  #rank {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: 160px;
+  }
+  .input {
+    /*child of .img_align */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 100;
+    grid-column: 3/3;
+    grid-row: 2/3;
+    grid-gap: 1px;
+    color: blue;
+    background-color: oblique;
+    margin: 0 auto;
+    opacity: 0.5;
+  }
+
+  #result {
+    color: blue;
+    z-index: 3;
+    border: outset 7px solid white;
+    -webkit-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 40px;
+    text-align: center;
+    height: 60px;
+    width: 350px;
+  }
+}
+/*
+  ##Device = Tablets, Ipads (landscape)
+  ##Screen = B/w 768px to 1024px
+*/
+
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  #slogan {
+    margin-top: auto;
+    grid-column: 1/-1;
+    /* grid-row: 0/1; */
+    grid-auto-flow: row dense;
+    text-align: center;
+    font-size: 60px;
+    font-family: fantasy;
+    color: #5fe43f;
+    font-style: oblique;
+  }
+  /* #timer {
+    display: flex;
+    position: absolute;
+    bottom: 0;
+    justify-content: space-between; */
+
+  #value {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+
+  #rank {
+    font-size: 2rem;
+    color: #5fe43f;
+    background-color: oblique;
+  }
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: 160px;
+  }
+  .input {
+    /*child of .img_align */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 100;
+    grid-column: 3/3;
+    grid-row: 2/3;
+    grid-gap: 1px;
+    color: blue;
+    background-color: oblique;
+    margin: 0 auto;
+    opacity: 0.5;
+  }
+
+  #result {
+    color: blue;
+    z-index: 3;
+    border: outset 7px solid white;
+    -webkit-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 40px;
+    text-align: center;
+    height: 60px;
+    width: 350px;
+  }
+}
+/*
+  ##Device = Low Resolution Tablets, Mobiles (Landscape)
+  ##Screen = B/w 481px to 767px
+*/
+
+@media (min-width: 481px) and (max-width: 767px) {
+  #slogan {
+    margin: auto;
+    /* grid-column: 1/-1;
+    grid-row: 0/1; */
+    grid-auto-flow: row dense;
+    text-align: center;
+    font-size: 30px;
+    font-family: fantasy;
+    color: #5fe43f;
+    font-style: oblique;
+  }
+  /* #timer {
+    display: flex;
+    position: absolute;
+    bottom: 0;
+    justify-content: space-between;
+    width: 100vw; */
+  #value {
+    font-size: 2rem;
+    font-stretch: ultra-condensed;
+    color: white;
+    background-color: oblique;
+  }
+
+  #rank {
+    font-size: 2rem;
+    font-stretch: ultra-condensed;
+    color: blue;
+    background-color: oblique;
+  }
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: 120px;
+  }
+  .input {
+    /*child of .img_align */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 100;
+    grid-column: 3/3;
+    grid-row: 2/3;
+    grid-gap: 1px;
+    color: blue;
+    background-color: oblique;
+    margin: 0 auto;
+    opacity: 0.5;
+  }
+
+  #result {
+    color: blue;
+    z-index: 3;
+    border: outset 7px solid white;
+    -webkit-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 30px;
+    text-align: center;
+    height: 40px;
+    width: 320px;
+  }
+}
+
+/*
+  ##Device = Most of the Smartphones Mobiles (Portrait)
+  ##Screen = B/w 320px to 479px
+*/
+
+@media (min-width: 320px) and (max-width: 480px) {
+  #slogan {
+    margin: 0;
+    grid-column: 1/-1;
+    grid-row: 0/1;
+    grid-auto-flow: row dense;
+    text-align: center;
+    font-size: 30px;
+    font-family: fantasy;
+    color: #5fe43f;
+    font-style: oblique;
+  }
+  #timer {
+    display: flex;
+    position: absolute;
+    bottom: 0px;
+    justify-content: space-between;
+    width: 100vw;
+  }
+
+  #value {
+    font-size: 2rem;
+    color: #5fe43f;
+    /* background-color: oblique; */
+  }
+
+  #rank {
+    font-size: 2rem;
+    color: #5fe43f;
+    /* background-color: oblique; */
+  }
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: 90px;
+  }
+  .input {
+    /*child of .img_align */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 100;
+    grid-column: 3/3;
+    grid-row: 2/3;
+    grid-gap: 1px;
+    color: blue;
+    background-color: oblique;
+    margin: 0 auto;
+    opacity: 0.5;
+  }
+
+  #result {
+    color: blue;
+    z-index: 3;
+    border: outset 7px solid white;
+    -webkit-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1),
+      0 0 16px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1), 0 0 16px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 30px;
+    text-align: center;
+    height: 40px;
+    width: 320px;
+  }
+}

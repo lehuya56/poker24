@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+   KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+-->
+<html>
+  <head>
+    <!--
+      Customize this policy to fit your own app's needs. For more guidance, see:
+          https://github.com/apache/cordova-plugin-whitelist/blob/master/README.md#content-security-policy
+      Some notes:
+          * gap: is required only on iOS (when using UIWebView) and is needed for JS->native communication
+          * https://ssl.gstatic.com is required only on Android and is needed for TalkBack to function properly
+          * Disables use of inline scripts in order to mitigate risk of XSS vulnerabilities. To change this:
+              * Enable inline JS: add 'unsafe-inline' to default-src
+    -->
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src *; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    />
+
+    <!--
+      <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'self' data: gap: https://ssl.gstatic.com 'unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src *; img-src 'self' data: content:;"
+      />
+    -->
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+    <meta
+      name="viewport"
+      content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width"
+    />
+    <link rel="stylesheet" type="text/css" href="css/index.css" />
+    <link rel="stylesheet" type="text/css" href="css/mathStyle.css" />
+    <link rel="stylesheet" type="text/css" href="css/index1.css" />
+    <title>Poker24</title>
+  </head>
+  <body class="container">
+    <div class="app">
+      <div id="deviceready" class="blink">
+        <!--
+          <p class="event listening">Connecting to Device</p>
+          <p class="event received"></p>
+        -->
+      </div>
+
+      <!-- </div> -->
+
+      <!-- <script type="text/javascript" src="cordova.js"></script> -->
+      <script type="text/javascript" src="js/index.js"></script>
+      <!-- <script type="text/javascript" src="js/mathjs.js"></script> -->
+      <h1 id="slogan" class="animated infinite flip slower">
+        In Math We Trust!
+      </h1>
+      <!-- <audio id="myAudio"> -->
+      <!-- <source src="horse.ogg" type="audio/ogg" /> -->
+      <!--
+        <source src="horse.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      -->
+      <!-- </audio> -->
+
+      <div class="doMath">
+        <div id="unDo" onclick="inputRemove()">
+          <img src="img/undo.png" / width="60" height="60">
+        </div>
+        <div id="begin" onclick="start()" ondblclick="reDo()">
+          <img src="img/reflesh1.png" / width="60" height="60">
+        </div>
+        <!-- <div id="a" width="80%" height="80%"> -->
+        <div>
+          <button class="instruction" onclick="instruction()">
+            <img id="computer" src="img\logo24.png" width="60" height="60" />
+          </button>
+        </div>
+      </div>
+      <div class="img_align">
+        <!-- <div class="begin" onclick="start()"> -->
+
+        <div id="operators">
+          <button id="priority" value="(" onclick="priorUsed()">
+            <img id="priority1" src='img/openprior.png' / width="50px"
+            height="40px">
+          </button>
+          <button onclick="inputColect('+')">
+            <img src="img/add.png" / width="50px" height="40px">
+          </button>
+          <button onclick="inputColect('-')">
+            <img src="img/minus.png" / width="50px" height="40x">
+          </button>
+          <button onclick="inputColect('*')">
+            <img src="img/times.png" / width="50px" height="40px">
+          </button>
+          <button onclick="inputColect('/')">
+            <img src="img/divide.png" / width="50px" height="40px">
+          </button>
+          <button onclick="inputColect('=')">
+            <img src="img/equal.png" / width="50px" height="40px">
+          </button>
+        </div>
+        <div class="input">
+          <input
+            type="text"
+            id="result"
+            value="<= START Game"
+            min="0"
+            max="99999"
+          />
+        </div>
+
+        <div class="jackCards">
+          <div id="firstCard" class="cardClass animated rollIn" value="cardOne">
+            <button onclick="nmbrSelect(0)">
+              <img id="cardOne" src="img/back.png" value="cardOne" />
+            </button>
+          </div>
+          <div
+            id="secondCard"
+            class="cardClass animated rollIn delay-1s"
+            value="cardTwo"
+          >
+            <button onclick="nmbrSelect(1)">
+              <img id="cardTwo" src="img/back.png" />
+            </button>
+          </div>
+          <div
+            id="thirdCard"
+            class="cardClass animated rollIn delay-2s"
+            value="cardThree"
+          >
+            <button onclick="nmbrSelect(2)">
+              <img id="cardThree" src="img/back.png" />
+            </button>
+          </div>
+          <div
+            id="fourthCard"
+            class="cardClass animated rollIn delay-3s"
+            value="cardFour"
+          >
+            <button onclick="nmbrSelect(3)">
+              <img id="cardFour" src="img/back.png" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="timer">
+        <div id="value">00:00:00</div>
+        <!-- <div id="rank" value="You">yourScor 0</div> -->
+      </div>
+    </div>
+    <!-- go with app -->
+  </body>
+</html>
