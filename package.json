@@ -3,7 +3,6 @@
   "displayName": "poker24",
   "version": "1.0.0",
   "description": "A game that provides fun when practicing math...",
-  "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "parcel ./src/index.html",
