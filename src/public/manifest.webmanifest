@@ -1,7 +1,7 @@
 {
-  "name": "Poker 24 — make 24 from four cards",
+  "name": "Poker 24 by iCoolPON",
   "short_name": "Poker 24",
-  "description": "A fast, friendly math card game. Combine four cards with +, −, ×, ÷ to reach exactly 24.",
+  "description": "A free math card game by iCoolPON. Combine four cards with +, −, ×, ÷ to reach exactly 24.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

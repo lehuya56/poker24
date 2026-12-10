@@ -980,12 +980,12 @@ async function shareResult() {
     lastResult.seconds +
     "s" +
     streakText +
-    "! Can you beat me?";
+    "! Can you beat me? A free game by iCoolPON.";
   const payload = text + " " + url;
 
   if (typeof navigator.share === "function") {
     try {
-      await navigator.share({ title: "Poker 24", text, url });
+      await navigator.share({ title: "Poker 24 by iCoolPON", text, url });
       track("result_shared", { method: "native" });
       return;
     } catch (e) {
@@ -1138,6 +1138,15 @@ if (resultInput) {
     if (!attracting && resultInput.value === START_PROMPT) start();
   });
 }
+
+// Link-outs to the iCoolPON platform (guide CTAs).
+document.querySelectorAll("a[data-outbound]").forEach((link) => {
+  link.addEventListener("click", () => {
+    track("outbound_icoolpon", {
+      placement: link.getAttribute("data-outbound")
+    });
+  });
+});
 
 // Mouse/touch users should not keep a game button focused after clicking it,
 // otherwise Enter would re-activate that button instead of checking the answer.

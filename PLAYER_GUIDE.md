@@ -101,10 +101,19 @@ stay in your browser.
 
 The public site uses **Umami**, an anonymous, cookieless analytics service, to
 count visits and understand which parts of the game people use: hands started,
-hands solved, solutions revealed, guide/install opens, and sound toggles. It does
-not collect names, emails or advertising identifiers. **Do Not Track** and
-**Global Privacy Control** are respected, and analytics is disabled on local
-development copies.
+hands solved, solutions revealed, guide/install opens, sound toggles, and
+outbound clicks to iCoolPON. It does not collect names, emails or advertising
+identifiers. **Do Not Track** and **Global Privacy Control** are respected, and
+analytics is disabled on local development copies.
+
+## From iCoolPON
+
+Poker 24 is a free game by [iCoolPON](https://icoolpon.com/?utm_source=poker24&utm_medium=guide&utm_campaign=about), a local deals and yard-sale platform.
+
+For grown-ups:
+
+- 🛍️ [Find local deals near you](https://icoolpon.com/search?utm_source=poker24&utm_medium=guide&utm_campaign=deals)
+- 🏪 [List your business free on iCoolPON](https://icoolpon.com/merchant/onboard?utm_source=poker24&utm_medium=guide&utm_campaign=merchant)
 
 ## Tips
 

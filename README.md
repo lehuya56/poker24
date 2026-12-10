@@ -4,6 +4,8 @@
 
 <h1 align="center">Poker 24</h1>
 
+<p align="center"><strong>by iCoolPON</strong></p>
+
 <p align="center">
   A fast, friendly math card game: use four cards and the four basic
   operations to make <strong>24</strong>.
@@ -40,6 +42,10 @@ bundled dataset has at least one solution.
 The game is a vanilla-JavaScript web app built with **Vite**. It runs in any
 modern browser, installs as a PWA, and can still be packaged as an Android/iOS
 app with the legacy Cordova setup.
+
+Poker 24 is a free game by [iCoolPON](https://icoolpon.com/), a local deals and
+yard-sale platform. The player guide includes a grown-up section with UTM-tagged
+links to find deals or list a business.
 
 ### Player-facing features
 
@@ -201,8 +207,9 @@ different Umami site:
 
 Tracked events: `hand_started` (with `auto`), `hand_solved` (seconds, streak),
 `solution_revealed`, `guide_opened`, `install_guide_opened`,
-`install_prompt_available`, `install_now_clicked`, `app_installed`, and
-`sound_toggled`. Umami also records the automatic page view.
+`install_prompt_available`, `install_now_clicked`, `app_installed`,
+`sound_toggled`, and `outbound_icoolpon` (about/deals/merchant CTA). Umami also
+records the automatic page view.
 
 The tracker is cookieless, does not run on `localhost`, respects Do Not Track and
 Global Privacy Control, and never sends names, emails or advertising IDs. The

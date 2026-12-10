@@ -239,6 +239,18 @@ kbd {
   color: #6b7d6c;
 }
 
+.modal-card a {
+  color: var(--poker-green);
+}
+
+.modal-card a:hover {
+  color: #24521f;
+}
+
+.brand-links a {
+  font-weight: 600;
+}
+
 .modal-actions {
   display: flex;
   justify-content: flex-end;
