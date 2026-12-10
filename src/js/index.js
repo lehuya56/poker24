@@ -55,6 +55,7 @@ const stats = loadStats();
 let roundToken = 0;
 let roundSolved = false;
 let roundRevealed = false;
+let lastResult = null;
 
 // ---------------------------------------------------------------------------
 // Expression evaluation (used to check the player's answer)
@@ -749,6 +750,8 @@ function uGotIt() {
   if (stats.streak > 1) {
     rank.textContent += " · 🔥 " + stats.streak;
   }
+  lastResult = { seconds: timeOnFinish, streak: stats.streak };
+  if (shareBtn) shareBtn.hidden = false;
 
   playSound("audio/instrument1.mp3");
   document.getElementById("result").value =
@@ -888,6 +891,7 @@ const guideModal = document.getElementById("guideModal");
 const guideBtn = document.getElementById("guideBtn");
 const guideClose = document.getElementById("guideClose");
 const soundBtn = document.getElementById("soundBtn");
+const shareBtn = document.getElementById("shareBtn");
 const installModal = document.getElementById("installModal");
 const installBtn = document.getElementById("installBtn");
 const installClose = document.getElementById("installClose");
@@ -950,6 +954,61 @@ if (guideModal) {
     if (event.target === guideModal) closeGuide();
   });
 }
+
+// ---------------------------------------------------------------------------
+// Share result
+// ---------------------------------------------------------------------------
+function flashRank(message) {
+  const rank = document.getElementById("rank");
+  if (!rank) return;
+  const previous = rank.textContent;
+  rank.textContent = message;
+  window.setTimeout(function () {
+    if (rank.textContent === message) rank.textContent = previous;
+  }, 2200);
+}
+
+async function shareResult() {
+  if (!lastResult) return;
+  const url = shareUrl();
+  const streakText =
+    lastResult.streak > 1
+      ? " with a " + lastResult.streak + "-hand streak 🔥"
+      : "";
+  const text =
+    "I solved Poker 24 in " +
+    lastResult.seconds +
+    "s" +
+    streakText +
+    "! Can you beat me?";
+  const payload = text + " " + url;
+
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: "Poker 24", text, url });
+      track("result_shared", { method: "native" });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(payload);
+      track("result_shared", { method: "clipboard" });
+      flashRank("Result copied!");
+      return;
+    }
+  } catch (e) {
+    /* fall through to prompt */
+  }
+
+  window.prompt("Copy your Poker 24 result:", payload);
+  track("result_shared", { method: "prompt" });
+}
+
+if (shareBtn) shareBtn.addEventListener("click", shareResult);
 
 // ---------------------------------------------------------------------------
 // Install app (PWA) guide with a QR code for the current page

@@ -10,6 +10,19 @@
 </p>
 
 <p align="center">
+  <a href="https://lehuya56.github.io/poker24/"><strong>▶ Play Poker 24</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/desktop.jpg" alt="Poker 24 on desktop" width="720" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-portrait.jpg" alt="Poker 24 on a phone in portrait" width="240" />
+  <img src="docs/screenshots/mobile-landscape.jpg" alt="Poker 24 on a phone in landscape" width="480" />
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-the-game-works">How it works</a> ·
   <a href="#deploy-it-online">Deploy</a> ·
@@ -41,6 +54,7 @@ app with the legacy Cordova setup.
   returns to the start screen.
 - **Install App** panel with step-by-step PWA instructions and a QR code for the
   current page.
+- Share your result after a win via the native share sheet or clipboard.
 - Installable PWA with offline play, app icons and theme colour.
 
 ## Quick start
@@ -236,6 +250,19 @@ push to your default branch (`master` in this repository, `main` also works).
 It can enable GitHub Pages automatically; if not, open **Settings → Pages** and
 choose **GitHub Actions** as the source. The relative base means it works at
 `https://<user>.github.io/<repo>/`.
+
+### Custom domain (poker24.icoolpon.com)
+
+The recommended address is **https://poker24.icoolpon.com/**. At the DNS provider
+for `icoolpon.com` (GoDaddy in this case), add:
+
+| Type | Name | Value | TTL |
+| ---- | ---- | ----- | --- |
+| CNAME | `poker24` | `lehuya56.github.io` | 1 hour |
+
+Do not proxy this record (Cloudflare users: set it to **DNS only**). Once DNS
+resolves, set the custom domain in **Settings → Pages** (or add a `CNAME` file
+containing `poker24.icoolpon.com` to the build) and enable **Enforce HTTPS**.
 
 ### Any other static host
 

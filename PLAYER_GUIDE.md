@@ -54,6 +54,7 @@ These round buttons sit above the operators, in the top middle of the game:
 | `🔊` / `🔇` | Turns sound on or off. Your choice is remembered. |
 | `📄` | Opens this guide at any time. |
 | **Install App** (top left, `📲`) | Opens phone install instructions and a QR code for this page. |
+| **Share result** (top right, `↗`) | Appears after a win; shares your time and streak. |
 
 ## Install it as a phone app
 

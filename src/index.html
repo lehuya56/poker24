@@ -69,6 +69,30 @@
 
     <div class="topbar" role="toolbar" aria-label="Game tools">
       <button
+        id="shareBtn"
+        class="icon-btn"
+        type="button"
+        aria-label="Share result"
+        title="Share result"
+        hidden
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+        </svg>
+      </button>
+      <button
         id="soundBtn"
         class="icon-btn"
         type="button"
@@ -354,6 +378,10 @@
           <li>
             <span aria-hidden="true">📲</span> <strong>Install App</strong> (top
             left) shows phone install steps and a QR code.
+          </li>
+          <li>
+            <span aria-hidden="true">↗</span> <strong>Share result</strong> (top
+            right, appears after a win) shares your time and streak.
           </li>
         </ul>
 

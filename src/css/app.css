@@ -49,6 +49,10 @@
   display: none;
 }
 
+.icon-btn[hidden] {
+  display: none;
+}
+
 .icon-btn:hover {
   transform: translateY(-1px);
   background: #fff;
