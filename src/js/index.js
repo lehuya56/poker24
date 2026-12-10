@@ -1056,6 +1056,7 @@ if (soundBtn) soundBtn.addEventListener("click", toggleSound);
 // The expression box doubles as a start button while it shows the prompt.
 if (resultInput) {
   resultInput.addEventListener("click", () => {
+    if (attracting) stopAttract();
     if (!attracting && resultInput.value === START_PROMPT) start();
   });
 }
