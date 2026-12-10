@@ -74,6 +74,7 @@ poke24/
 │  ├─ index.html            # Game shell, top bar and player-guide modal
 │  ├─ js/
 │  │  ├─ index.js           # Game logic: dealing, input, evaluation, UI
+│  │  ├─ analytics.js       # Optional, privacy-friendly Umami analytics
 │  │  ├─ solutions.json     # 1467 hands + one solution per hand
 │  │  ├─ database.js        # Optional Firebase helper (not loaded by default)
 │  │  └─ mathjs.js          # Legacy duplicate of the game logic (unused)
@@ -171,6 +172,25 @@ generated in the browser with `qrcode-generator` from the current page URL
 (`renderQr()` in `src/js/index.js`), so no QR service or network request is
 needed. On `localhost` the panel shows a reminder that the code points to a
 local address; deploy the site (or use a LAN address) to scan it from a phone.
+
+### Analytics (optional, privacy-friendly)
+
+The game ships with an Umami Cloud integration in `src/js/analytics.js`, but it
+is **disabled until a Website ID is set**. To enable it:
+
+1. Create a free site at <https://cloud.umami.is>.
+2. Add the domain `lehuya56.github.io`.
+3. Copy the Website ID into `WEBSITE_ID` in `src/js/analytics.js`.
+4. Commit and push; the Pages workflow deploys it.
+
+Tracked events: `hand_started` (with `auto`), `hand_solved` (seconds, streak),
+`solution_revealed`, `guide_opened`, `install_guide_opened`,
+`install_prompt_available`, `install_now_clicked`, `app_installed`, and
+`sound_toggled`. Umami also records the automatic page view.
+
+The tracker is cookieless, does not run on `localhost`, respects Do Not Track and
+Global Privacy Control, and never sends names, emails or advertising IDs. The
+Website ID is public and safe to commit.
 
 ## Customising
 

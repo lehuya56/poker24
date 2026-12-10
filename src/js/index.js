@@ -1,5 +1,6 @@
 import qrcode from "qrcode-generator";
 import localSolutions from "./solutions.json";
+import { analyticsEnabled, initAnalytics, track } from "./analytics.js";
 
 // ---------------------------------------------------------------------------
 // Sound
@@ -379,7 +380,7 @@ const START = 2;
 let interval;
 let pNum;
 
-function start() {
+function start(isAuto) {
   let image;
   stopAttract();
   roundToken++;
@@ -431,6 +432,7 @@ function start() {
     stats.games++;
     saveStats();
     renderStats();
+    track("hand_started", { auto: isAuto ? 1 : 0 });
   }, 1000);
 }
 
@@ -737,6 +739,10 @@ function uGotIt() {
   }
   saveStats();
   renderStats();
+  track("hand_solved", {
+    seconds: timeOnFinish,
+    streak: stats.streak
+  });
 
   const rank = document.getElementById("rank");
   rank.textContent = "Solved in " + timeOnFinish + "s";
@@ -754,7 +760,7 @@ function uGotIt() {
   // Roll straight into the next hand so the game keeps a nice rhythm.
   const token = roundToken;
   setTimeout(function() {
-    if (token === roundToken) start();
+    if (token === roundToken) start(true);
   }, 2600);
 }
 
@@ -849,6 +855,10 @@ function instruction() {
     if (!oringinalNmbArray || oringinalNmbArray.length < 4) return;
     solution = robertKnow(oringinalNmbArray);
     roundRevealed = true;
+    track("solution_revealed", {
+      cards: oringinalNmbArray.join("-"),
+      seconds: timer
+    });
     if (stats.streak !== 0) {
       stats.streak = 0;
       saveStats();
@@ -908,6 +918,7 @@ function updateSoundButton() {
 }
 
 function openGuide() {
+  track("guide_opened");
   renderStats();
   guideModal.hidden = false;
   document.body.classList.add("modal-open");
@@ -976,6 +987,7 @@ function renderQr() {
 
 function openInstall() {
   if (!installModal) return;
+  track("install_guide_opened");
   renderQr();
   if (installNow) installNow.hidden = !installPrompt;
   installModal.hidden = false;
@@ -1014,11 +1026,13 @@ try {
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
+  track("install_prompt_available");
   if (installNow) installNow.hidden = false;
 });
 
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
+  track("app_installed");
   if (installNow) installNow.hidden = true;
   if (installBtn) installBtn.hidden = true;
 });
@@ -1029,6 +1043,7 @@ if (installNow) {
       closeInstall();
       return;
     }
+    track("install_now_clicked");
     installPrompt.prompt();
     try {
       await installPrompt.userChoice;
@@ -1048,6 +1063,7 @@ function toggleSound() {
     /* ignore */
   }
   updateSoundButton();
+  track("sound_toggled", { muted: soundMuted ? 1 : 0 });
   if (!soundMuted) playSound("audio/click.wav");
 }
 
@@ -1129,6 +1145,11 @@ document.addEventListener("keydown", noteActivity, true);
 
 updateSoundButton();
 renderStats();
+initAnalytics();
+if (analyticsEnabled()) {
+  const privacyNote = document.getElementById("privacyNote");
+  if (privacyNote) privacyNote.hidden = false;
+}
 scheduleIdleAttract(ATTRACT_FIRST_DELAY);
 
 // Offline support / installability: production builds only, so the dev server
