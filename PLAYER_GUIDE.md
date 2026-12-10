@@ -93,6 +93,18 @@ The guide shows four numbers:
 
 Stats are saved only in your browser. Clear your browser storage to reset them.
 
+## Privacy
+
+Poker 24 needs no account and never asks for your name or email. Your game stats
+stay in your browser.
+
+The public site uses **Umami**, an anonymous, cookieless analytics service, to
+count visits and understand which parts of the game people use: hands started,
+hands solved, solutions revealed, guide/install opens, and sound toggles. It does
+not collect names, emails or advertising identifiers. **Do Not Track** and
+**Global Privacy Control** are respected, and analytics is disabled on local
+development copies.
+
 ## Tips
 
 - Look for factors of 24: **3 × 8**, **4 × 6**, **2 × 12**, and **24 × 1**.

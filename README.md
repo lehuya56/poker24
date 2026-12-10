@@ -175,8 +175,10 @@ local address; deploy the site (or use a LAN address) to scan it from a phone.
 
 ### Analytics (optional, privacy-friendly)
 
-The game ships with an Umami Cloud integration in `src/js/analytics.js`, but it
-is **disabled until a Website ID is set**. To enable it:
+The game ships with an Umami Cloud integration in `src/js/analytics.js`. It is
+enabled for the public GitHub Pages site (the Website ID is stored in that
+file) and stays disabled on `localhost` or if the ID is empty. To point it at a
+different Umami site:
 
 1. Create a free site at <https://cloud.umami.is>.
 2. Add the domain `lehuya56.github.io`.

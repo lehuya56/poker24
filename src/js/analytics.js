@@ -10,7 +10,7 @@
  * Nothing is loaded while WEBSITE_ID is empty. The ID is public (it is part
  * of the tracker script URL), not a secret.
  */
-const WEBSITE_ID = ""; // e.g. "3f1c2a9e-8b7d-4c56-9a01-2d3e4f5a6b7c"
+const WEBSITE_ID = "99f991f2-2bd6-4a8e-ae69-74fecbf4bdb5";
 const SCRIPT_SRC = "https://cloud.umami.is/script.js";
 const QUEUE_LIMIT = 50;
 
