@@ -1,74 +1,258 @@
-# Poker 24
+<p align="center">
+  <img src="src/img/logo24.png" alt="Poker 24 logo" width="120" />
+</p>
 
-A game that provides fun when practicing math — use four cards and arithmetic operations (+, −, ×, ÷) to make 24!
+<h1 align="center">Poker 24</h1>
 
-## How to Run
+<p align="center">
+  A fast, friendly math card game: use four cards and the four basic
+  operations to make <strong>24</strong>.
+</p>
 
-### Prerequisites
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-the-game-works">How it works</a> ·
+  <a href="#deploy-it-online">Deploy</a> ·
+  <a href="PLAYER_GUIDE.md">Player guide</a>
+</p>
 
-- [Node.js](https://nodejs.org/) (v16 or later)
-- npm (comes with Node.js)
+---
 
-### Installation
+## What is this?
 
-1. Clone the repository:
+Poker 24 deals four number cards. Combine **all four** with `+`, `−`, `×`, `÷`
+(and parentheses if you need them) to reach exactly **24**. Every hand in the
+bundled dataset has at least one solution.
 
-   ```bash
-   git clone https://github.com/lehuya56/poker24.git
-   cd poker24
-   ```
+The game is a vanilla-JavaScript web app built with **Vite**. It runs in any
+modern browser, installs as a PWA, and can still be packaged as an Android/iOS
+app with the legacy Cordova setup.
 
-2. Install dependencies:
+### Player-facing features
 
-   ```bash
-   npm install --ignore-scripts
-   ```
+- One-tap card and operator input; nested parentheses supported.
+- Live timer, solved counter, streak and personal best (stored locally).
+- **📄 Player guide** in the top-right corner, also reachable with `?`.
+- Sound toggle (`🔊`/`🔇`, remembered between visits).
+- Keyboard play: `1–4`, `+ − * /`, `Enter`, `Backspace`, `N`, `M`.
+- Responsive layout for phones, tablets and desktops.
+- Instant answer checking, a "reveal solution" button, and auto-dealt next hand.
+- Idle demo mode: after inactivity it shows worked example hands; any tap or key
+  returns to the start screen.
+- **Install App** panel with step-by-step PWA instructions and a QR code for the
+  current page.
+- Installable PWA with offline play, app icons and theme colour.
 
-   > **Note:** The `--ignore-scripts` flag is needed because some legacy native dependencies may fail to build on newer Node.js versions. The app runs fine without them.
+## Quick start
 
-### Run the Development Server
+**Requirements:** Node.js 18+ (Node 20 LTS recommended) and npm.
 
 ```bash
-npx parcel@latest ./src/index.html
+# from the repository root
+npm install --ignore-scripts   # --ignore-scripts avoids legacy Cordova native builds
+npm run dev                    # http://localhost:5173
 ```
 
-The app will be available at **http://localhost:1234**. The dev server supports hot reloading — changes to source files will automatically refresh the browser.
+The dev server supports hot reloading.
 
-### Build for Production
+### Scripts
+
+| Script            | What it does                                          |
+| ----------------- | ----------------------------------------------------- |
+| `npm run dev`     | Start the Vite dev server at `http://localhost:5173`. |
+| `npm run build`   | Production build into `www/`.                         |
+| `npm run preview` | Serve the production build locally.                   |
+
+> **Why `--ignore-scripts`?** Some old Cordova dependencies try to compile
+> native Android/iOS tooling on install. The web game does not need them.
+
+## Project structure
+
+```text
+poke24/
+├─ src/
+│  ├─ index.html            # Game shell, top bar and player-guide modal
+│  ├─ js/
+│  │  ├─ index.js           # Game logic: dealing, input, evaluation, UI
+│  │  ├─ solutions.json     # 1467 hands + one solution per hand
+│  │  ├─ database.js        # Optional Firebase helper (not loaded by default)
+│  │  └─ mathjs.js          # Legacy duplicate of the game logic (unused)
+│  ├─ css/
+│  │  ├─ index.css          # Cordova base styles
+│  │  ├─ mathStyle.css      # Board/layout styles
+│  │  ├─ index1.css         # animate.css animations
+│  │  └─ app.css            # New UI: toolbar, guide modal, responsive fixes
+│  ├─ img/                  # Card faces, buttons, backgrounds
+│  ├─ audio/                # Click, shuffle and win sounds
+│  └─ public/
+│     ├─ manifest.webmanifest
+│     ├─ robots.txt
+│     ├─ sw.js              # Offline cache / installable PWA
+│     └─ icons/             # PWA icons (192px, 512px)
+├─ vite.config.js           # root: src, base: ./, build → ../www
+├─ package.json
+└─ www/                     # build output (generated, Cordova publishes this)
+```
+
+## How the game works
+
+### Hands and solutions
+
+`solutions.json` contains two parallel arrays:
+
+```json
+{
+  "findOut": {
+    "numberArray": [[1, 1, 9, 13], ...],
+    "equitionArray": ["1+1+9+13=24", ...]
+  }
+}
+```
+
+`findOut` sorts each hand so it can look up the matching solution for any card
+order (`robertKnow`). A hand is dealt by picking a random index and creating four
+card objects (`cardDealed`).
+
+### Player input
+
+- `nmbrSelect(i)` flips card `i` and appends its value to the expression.
+- `inputColect(token)` appends numbers, operators or parentheses.
+- `priorUsed()` opens a parenthesis group, or closes it once a number (or
+  another group) is complete. Nested groups are supported.
+- `inputRemove()` resets the current expression and turns all cards back over.
+- `start()` resets the round, starts the timer and deals after ~1 second.
+- `instruction()` reveals a solution. Revealing resets the streak.
+
+When idle, the expression box shows `▶ START Game`. Clicking it (or pressing
+`Enter`) calls `start()`, so the prompt itself is a start button.
+
+The live expression is kept in `equitionElement`. A parallel `displayTokens`
+array preserves exactly what the player typed so the input box always shows the
+full expression.
+
+### Answer checking
+
+Pressing `=` calls `checkAnswer()`:
+
+1. `evaluateTokens()` parses the token list with a small recursive-descent parser
+   (standard precedence, parentheses, decimals from division).
+2. The answer is correct only when **every card was used** (`flag2 === 4`) and
+   the value is **exactly 24** (within floating-point tolerance).
+3. A correct answer calls `uGotIt()`, which stops the clock, updates local
+   stats, celebrates, and deals the next hand after 2.6 s.
+
+A revealed solution marks the round as "revealed", so entering 24 afterwards is
+acknowledged but does not count as a solve.
+
+### Persistence
+
+`localStorage` keys:
+
+| Key             | Contents                                        |
+| --------------- | ----------------------------------------------- |
+| `poker24.stats` | `{ games, solved, streak, best }`               |
+| `poker24.muted` | `"1"` when sound is muted, `"0"` otherwise      |
+
+Stats never leave the device.
+
+### Idle demo mode
+
+`scheduleIdleAttract()` starts a demo 10 seconds after load and again after 30
+seconds without input. While active, `showDemoHand()` flips four random cards and
+prints a valid solution every 30 seconds. Activity is detected by
+`noteActivity()` (capture-phase `pointerdown`/`keydown` listeners); the first
+interaction stops the demo and returns to the start screen. A demo never starts
+while the player has a partial expression in progress.
+
+### Install panel and QR code
+
+The **Install App** button opens step-by-step PWA instructions. The QR code is
+generated in the browser with `qrcode-generator` from the current page URL
+(`renderQr()` in `src/js/index.js`), so no QR service or network request is
+needed. On `localhost` the panel shows a reminder that the code points to a
+local address; deploy the site (or use a LAN address) to scan it from a phone.
+
+## Customising
+
+- **Card art:** card images are `src/img/{suit}{value}.png`, e.g. `heart7.png`,
+  `spade13.png`. Suits are `dimond`, `spade`, `heart`, `club` (legacy spelling).
+- **Hands:** edit `solutions.json`. Keep `numberArray` and `equitionArray` the
+  same length; each entry needs four numbers and one valid solution.
+- **Colours/UI:** `src/css/app.css` holds the new toolbar, guide modal and
+  responsive rules. The guide content itself lives in `src/index.html`
+  (`#guideModal`).
+- **Sound:** replace files in `src/audio/`; every playback goes through
+  `playSound()` in `src/js/index.js`.
+
+## Deploy it online
+
+The build is fully static and uses a **relative base path**, so it can be hosted
+at a domain root or in a sub-folder (e.g. GitHub Pages project sites).
 
 ```bash
-npx parcel@latest build ./src/index.html --dist-dir www
+npm run build
+# upload the generated www/ folder, or use one of the setups below
 ```
 
-This outputs the bundled production files to the `www/` directory.
+### Vercel
 
-## Roadmap
+Import the repository. `vercel.json` already sets:
 
-- [x] Upload to Play Store
-- [ ] Upload to Apple Store
+- install command: `npm install --ignore-scripts`
+- build command: `npm run build`
+- output directory: `www`
 
-## Cordova Build (Mobile)
+### Netlify
 
-Build the Cordova release APK:
+Import the repository. `netlify.toml` already sets the build command, publish
+directory and `NPM_FLAGS=--ignore-scripts`.
+
+### GitHub Pages
+
+`.github/workflows/deploy-pages.yml` builds and publishes the game whenever you
+push to `main`. In **Settings → Pages**, choose **GitHub Actions** as the source.
+The relative base means it works at `https://<user>.github.io/<repo>/`.
+
+### Any other static host
+
+Serve the contents of `www/`. No server-side runtime, database or environment
+variables are required.
+
+## Cordova build (legacy mobile packaging)
+
+The original Cordova configuration is still included.
 
 ```bash
 cordova build --release
+# APK: platforms/android/app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-APK location:
-
-```
-platforms/android/app/build/outputs/apk/release/app-release-unsigned.apk
-```
-
-APK sign command:
+Signing and alignment commands from the original project:
 
 ```bash
-jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 -keystore <path-to-keystore>/android.keystore app-release-unsigned.apk android-app-key
-```
+jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 \
+  -keystore <path-to-keystore>/android.keystore \
+  app-release-unsigned.apk android-app-key
 
-zipAlign command:
-
-```bash
 zipalign -v 4 app-release-unsigned.apk app-release.apk
 ```
+
+## Development notes
+
+- Vite serves `src/index.html` as an ES module page, so `src/js/index.js` runs in
+  **strict mode**. New globals must be declared (`let`/`const`) rather than
+  assigned implicitly.
+- Vite's HTML parser is stricter than Parcel's was. Avoid malformed attributes
+  such as `<img src="x.png" / width="60">`; write `<img src="x.png" width="60">`.
+- The old `mathjs.js` and `database.js` files are kept for history and are not
+  imported by the app.
+- Browser autoplay rules can block the first sound until the player interacts;
+  `playSound()` swallows those rejections so gameplay is never interrupted.
+- The service worker (`src/public/sw.js`) is registered only in production
+  builds. Use `npm run build && npm run preview` to test offline mode and the
+  install prompt.
+
+## License
+
+`UNLICENSED` — see `package.json`. Card and button artwork belongs to the
+original Poker 24 project.

@@ -1,4 +1,126 @@
+import qrcode from "qrcode-generator";
 import localSolutions from "./solutions.json";
+
+// ---------------------------------------------------------------------------
+// Sound
+// ---------------------------------------------------------------------------
+let soundMuted = false;
+try {
+  soundMuted = localStorage.getItem("poker24.muted") === "1";
+} catch (e) {
+  /* storage can be unavailable (private mode) */
+}
+
+function playSound(src) {
+  if (soundMuted) return;
+  try {
+    const audio = new Audio(src);
+    audio.volume = 0.7;
+    const played = audio.play();
+    if (played && typeof played.catch === "function") {
+      played.catch(() => {}); // autoplay can be blocked until a user gesture
+    }
+  } catch (e) {
+    /* audio is a nice-to-have, never break the game */
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stats (persisted locally, never leaves the device)
+// ---------------------------------------------------------------------------
+const STATS_KEY = "poker24.stats";
+const defaultStats = { games: 0, solved: 0, streak: 0, best: null };
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STATS_KEY);
+    if (!raw) return { ...defaultStats };
+    const parsed = JSON.parse(raw);
+    return { ...defaultStats, ...parsed };
+  } catch (e) {
+    return { ...defaultStats };
+  }
+}
+
+function saveStats() {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+const stats = loadStats();
+let roundToken = 0;
+let roundSolved = false;
+let roundRevealed = false;
+
+// ---------------------------------------------------------------------------
+// Expression evaluation (used to check the player's answer)
+// ---------------------------------------------------------------------------
+function formatNumber(value) {
+  if (!isFinite(value)) return String(value);
+  const rounded = Math.round(value * 1e6) / 1e6;
+  return String(rounded);
+}
+
+function evaluateTokens(tokens) {
+  let pos = 0;
+
+  function peek() {
+    return tokens[pos];
+  }
+  function parseExpression() {
+    let value = parseTerm();
+    while (peek() === "+" || peek() === "-") {
+      const op = tokens[pos++];
+      const right = parseTerm();
+      value = op === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+  function parseTerm() {
+    let value = parseFactor();
+    while (peek() === "*" || peek() === "/") {
+      const op = tokens[pos++];
+      const right = parseFactor();
+      value = op === "*" ? value * right : value / right;
+    }
+    return value;
+  }
+  function parseFactor() {
+    const token = tokens[pos];
+    if (token === "(") {
+      pos++;
+      const value = parseExpression();
+      if (tokens[pos] !== ")") throw new Error("Unclosed parenthesis");
+      pos++;
+      return value;
+    }
+    if (typeof token === "number") {
+      pos++;
+      return token;
+    }
+    throw new Error("Unexpected token: " + token);
+  }
+
+  try {
+    const result = parseExpression();
+    if (pos !== tokens.length) return null;
+    return result;
+  } catch (e) {
+    return null;
+  }
+}
+
+function formatExpression(tokens) {
+  if (!tokens || !tokens.length) return "";
+  return tokens
+    .map((token) => String(token))
+    .join(" ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")");
+}
 
 // cordova start
 var app = {
@@ -46,9 +168,13 @@ function reset() {
   nRecord = [];
   equitionArray = [];
   equitionElement = [];
+  displayTokens = [];
   // oringinalNmbArray = [];
   imageArray = [];
+  oringinalNmbArray = [];
+  cardsOnTable = [];
   flag = false;
+  flag2 = 0;
   cResult = "";
 }
 
@@ -87,7 +213,6 @@ var findOut = {
     return a;
   }
 }; // end of findOut object
-console.log(findOut);
 // var { Timer } = require('lib/easytimer/dist/easytimer.min.js')
 
 let cResult = "";
@@ -98,6 +223,8 @@ let oringinalNmbArray = [];
 let equitionElement = [];
 let equitionArray = [];
 let tempStor = [];
+let displayTokens = [];
+let imageArray = [];
 let k = 0;
 let cardsOnTable = [];
 let pokeArray = [];
@@ -112,7 +239,9 @@ let className = [
   "cardClass animated flipInY delay-2s",
   "cardClass animated flipInY delay-3s"
 ];
-autoDisplay();
+let attractInterval = null;
+let idleTimeout = null;
+let attracting = false;
 pokeMake();
 
 function pokeMake() {
@@ -149,27 +278,83 @@ function preShow(tempArray) {
       image = document.getElementById(cardNumber[m]);
       image.className = className[m];
       image.src = imageArray[m];
-      tempArray[m].faceup = true;
     }, 80);
   }
 }
 
-function autoDisplay() {
-  let tempArray;
-  var timer = setInterval(function() {
-    if (flag1 === START) {
-      reset();
-      clearInterval(timer);
-      return;
-    }
-    let m = Math.floor(Math.random() * 1466);
-    tempArray = findOut.numberArray[m];
-    console.log(tempArray);
-    preShow(tempArray);
-    cResult = robertKnow(tempArray);
-    var showUp = document.getElementById("result");
-    showUp.value = cResult;
-  }, 10000);
+const ATTRACT_FIRST_DELAY = 10000;
+const ATTRACT_IDLE_DELAY = 30000;
+const ATTRACT_DEMO_INTERVAL = 30000;
+const START_PROMPT = "▶ START Game";
+
+function showDemoHand() {
+  const m = Math.floor(Math.random() * findOut.numberArray.length);
+  const tempArray = findOut.numberArray[m];
+  preShow(tempArray);
+  const solution = robertKnow(tempArray);
+  if (solution) {
+    const result = document.getElementById("result");
+    result.classList.remove("prompt");
+    result.removeAttribute("title");
+    result.value = solution;
+  }
+}
+
+function startAttract() {
+  if (attracting) return;
+  attracting = true;
+  clearInterval(attractInterval);
+  clearInterval(interval);
+  setTimerDisplay(0);
+  reset();
+  flag = true;
+  showDemoHand();
+  attractInterval = setInterval(showDemoHand, ATTRACT_DEMO_INTERVAL);
+}
+
+function stopAttract() {
+  if (attractInterval) {
+    clearInterval(attractInterval);
+    attractInterval = null;
+  }
+  if (attracting) {
+    attracting = false;
+    reset();
+    cardNumber.forEach(function (id) {
+      const image = document.getElementById(id);
+      if (image) {
+        image.src = "img/back.png";
+        image.className = "cardClass";
+      }
+    });
+    const result = document.getElementById("result");
+    result.value = START_PROMPT;
+    result.classList.add("prompt");
+    result.title = "Click to start a hand";
+  }
+}
+
+// Never wipe a hand the player has started working on.
+function canStartAttract() {
+  return (
+    flag1 !== START ||
+    (displayTokens.length === 0 && flag2 === 0 && !roundSolved)
+  );
+}
+
+function scheduleIdleAttract(delay) {
+  clearTimeout(idleTimeout);
+  idleTimeout = setTimeout(
+    function() {
+      if (canStartAttract()) startAttract();
+    },
+    delay == null ? ATTRACT_IDLE_DELAY : delay
+  );
+}
+
+function noteActivity() {
+  scheduleIdleAttract();
+  if (attracting) stopAttract();
 }
 
 function robertKnow(oringinalNmbArray) {
@@ -196,27 +381,36 @@ let pNum;
 
 function start() {
   let image;
+  stopAttract();
+  roundToken++;
+  const token = roundToken;
+  roundSolved = false;
+  roundRevealed = false;
   reset();
   clearInterval(interval);
+  scheduleIdleAttract();
+  const result = document.getElementById("result");
+  result.classList.remove("prompt");
+  result.removeAttribute("title");
+  document.getElementById("rank").textContent = "";
+  setTimerDisplay(0);
 
   wait(0);
   flag = false;
   flag1 = START;
-  let shulffling = new Audio();
-  shulffling.src = "audio/shuffling-cards-1.mp3";
-  shulffling.play();
+  playSound("audio/shuffling-cards-1.mp3");
 
   setTimeout(function() {
+    if (token !== roundToken) return;
     for (let i = 0; i < 4; i++) {
       image = document.getElementById(cardNumber[i]);
       image.className = "";
       document.getElementById("slogan").className = "";
-      let click = new Audio();
-      click.src = "audio/click.wav";
-      click.play();
+      playSound("audio/click.wav");
     }
   }, 900);
   setTimeout(function() {
+    if (token !== roundToken) return;
     let m = Math.floor(Math.random() * 1466);
     let tempArray = findOut.numberArray[m];
     for (let i = 0; i < 4; i++) {
@@ -227,15 +421,16 @@ function start() {
       image.src = card.image;
       nmbrArray[i] = card.value;
       document.getElementById(cardOrder[i]).value = nmbrArray[i];
-      let click = new Audio();
-      click.src = "audio/click.wav";
-      click.play();
+      playSound("audio/click.wav");
     }
     oringinalNmbArray = nmbrArray;
     robertKnow(oringinalNmbArray);
     if (cResult) {
       gameYouPlay++;
     }
+    stats.games++;
+    saveStats();
+    renderStats();
   }, 1000);
 }
 
@@ -268,15 +463,12 @@ function cardDealed(temp, i) {
 }
 // card select for calculate
 let nmbrSelect = function(num) {
-  if (isNum(equitionElement[equitionElement.length - 1])) {
-    let click = new Audio();
-    click.src = "audio/button-click.mp3";
-    click.play();
+  const last = equitionElement[equitionElement.length - 1];
+  if (isNum(last) || last === ")") {
+    playSound("audio/button-click.mp3");
     return;
   }
-  let click = new Audio();
-  click.src = "audio/click.wav";
-  click.play();
+  playSound("audio/click.wav");
   pNum = num;
   flag = false;
   if (flag2 === 4) {
@@ -322,129 +514,133 @@ function isNum(click) {
     return false; // return !!click.match(/[*()/\-+=]/g);
   }
 }
-// 'parentence' selected
+function isBinaryOperator(click) {
+  return click === "+" || click === "-" || click === "*" || click === "/";
+}
+// Parentheses button: open a group, or close it when the expression is ready.
 function priorUsed() {
-  let click = new Audio();
-  click.src = "audio/click.wav";
-  click.play();
-  var a = document.getElementById("priority1").src;
-  if (a.includes("openprior.png")) {
-    var image = document.getElementById("priority1");
-    image.src = "img/closeprior.png";
-    console.log();
-    inputColect("(");
-  } else {
-    document.getElementById("priority1").src = "img/openprior.png";
+  playSound("audio/click.wav");
+  const last = equitionElement[equitionElement.length - 1];
+  if (isNum(last) || last === ")") {
     inputColect(")");
+  } else {
+    inputColect("(");
+  }
+}
+
+function updateParenIcon() {
+  const image = document.getElementById("priority1");
+  if (!image) return;
+  const last = equitionElement[equitionElement.length - 1];
+  const open = equitionElement.filter((token) => token === "(").length;
+  const close = equitionElement.filter((token) => token === ")").length;
+  const canClose = open > close && (isNum(last) || last === ")");
+  image.src = canClose ? "img/closeprior.png" : "img/openprior.png";
+  const button = document.getElementById("priority");
+  if (button) {
+    button.setAttribute(
+      "aria-label",
+      canClose ? "Close parenthesis" : "Open parenthesis"
+    );
   }
 } // end of priorUsed()
 
-function inputColect(clicked) {
+function inputColect(clicked, internal) {
+  if (clicked === "=") {
+    checkAnswer();
+    return;
+  }
   if (clicked === ")") {
-    if (
-      equitionElement.length < 3 ||
-      isOperator(equitionElement[equitionElement.length - 1])
-    ) {
-      document.getElementById("priority1").src = "img/closeprior.png";
-      let click = new Audio();
-      click.src = "audio/button-click.mp3";
-      click.play();
+    const open = equitionElement.filter((token) => token === "(").length;
+    const close = equitionElement.filter((token) => token === ")").length;
+    const last = equitionElement[equitionElement.length - 1];
+    if (open <= close || !(isNum(last) || last === ")")) {
+      playSound("audio/button-click.mp3");
       return;
     }
   }
   if (
-    isOperator(equitionElement[equitionElement.length - 1]) &&
+    isBinaryOperator(equitionElement[equitionElement.length - 1]) &&
     clicked !== "(" &&
+    clicked !== ")" &&
     clicked !== "=" &&
-    isOperator(clicked)
+    isBinaryOperator(clicked)
   ) {
     equitionElement.pop();
     nRecord.pop();
+    if (!internal) displayTokens.pop();
   }
-  if (clicked !== "(") {
+  if (clicked !== "(" && clicked !== ")") {
     if (
-      isOperator(clicked) &&
-      isOperator(equitionElement[equitionElement.length - 1])
+      isBinaryOperator(clicked) &&
+      (isBinaryOperator(equitionElement[equitionElement.length - 1]) ||
+        equitionElement[equitionElement.length - 1] === "(")
     ) {
-      let click = new Audio();
-      click.src = "audio/button-click.mp3";
-      click.play();
+      playSound("audio/button-click.mp3");
       return;
     }
   }
-  if (clicked === "(" && isNum(equitionElement[equitionElement.length - 1])) {
-    let click = new Audio();
-    click.src = "audio/button-click.mp3";
-    click.play();
+  if (
+    clicked === "(" &&
+    (isNum(equitionElement[equitionElement.length - 1]) ||
+      equitionElement[equitionElement.length - 1] === ")")
+  ) {
+    playSound("audio/button-click.mp3");
     return;
   }
   flag1 = START;
-  let correctAnswer = clicked === 24 && flag2 === 4;
-  if (correctAnswer) {
-    uGotIt();
-    for (let m = 0; m < 4; m++) {
-      document.getElementById(cardNumber[m]).src = cardsOnTable[m].image;
-      cardsOnTable[m].faceup = true;
-      flag2 = 0;
-    } // all cards faceup now
-    return;
-  } else if (isOperator(clicked)) {
-    if (
-      (!equitionElement.length && clicked !== "(") ||
-      (equitionElement.length < 3 && clicked === "=")
-    ) {
-      let click = new Audio();
-      click.src = "audio/button-click.mp3";
-      click.play();
+  if (isOperator(clicked)) {
+    if (!equitionElement.length && clicked !== "(") {
+      playSound("audio/button-click.mp3");
       return;
     }
-    let click = new Audio();
-    click.src = "audio/click.wav";
-    click.play();
+    playSound("audio/click.wav");
     nRecord.push(clicked);
-
-    // if (
-    //   isOperator(equitionElement[equitionElement.length - 1]) &&
-    //   clicked !== "("
-    // ) {
-    //   equitionElement.pop();
-    // }
-    if (clicked === "(" && equitionElement) {
-      tempStor = equitionElement;
-      equitionElement = [];
-    }
-    // if (tempStor) {
-    //   clicked = equitionElement;
   }
 
+  if (!internal) displayTokens.push(clicked);
   equitionElement[equitionElement.length] = clicked;
-  let input = equitionElement;
-  if (typeof input !== "string") {
-    input = input.join(" ");
+  if (!internal) {
+    document.getElementById("result").value =
+      formatExpression(displayTokens) || equitionElement.join(" ");
+    updateParenIcon();
+  }
+} // function inputColect end here
+
+// Evaluate the current expression when the player presses "=".
+function checkAnswer() {
+  if (equitionElement.length < 1) {
+    playSound("audio/button-click.mp3");
+    return;
+  }
+  const value = evaluateTokens(equitionElement);
+  const rank = document.getElementById("rank");
+  if (value === null) {
+    playSound("audio/button-click.mp3");
+    rank.textContent = "That expression isn't finished";
+    return;
+  }
+  const shown = formatNumber(value);
+  const usedAllCards = flag2 === 4;
+
+  if (usedAllCards && !roundRevealed && Math.abs(value - 24) < 1e-9) {
+    uGotIt();
+    return;
   }
 
-  // input = input.replace(/[^0-9%^*\/()\-+.=]/g, '')
-  input = input.replace(/[^0-9%^*()/\-+.=]/g, "");
-  document.getElementById("result").value = input;
-  // if (clicked === "=" || clicked === ")") {
-  if (clicked === ")") {
-    calculate(equitionElement);
-    let a = tempStor.concat(equitionElement);
-    tempStor = [];
-    equitionElement = a;
-    calculate(equitionElement);
+  const expression =
+    formatExpression(displayTokens) || equitionElement.join(" ");
+  document.getElementById("result").value = expression + " = " + shown;
+
+  if (!usedAllCards) {
+    rank.textContent = "= " + shown + " · use all four cards";
+  } else if (Math.abs(value - 24) < 1e-9) {
+    rank.textContent = "= 24 · reveal was used, try the next hand";
+  } else {
+    rank.textContent = "= " + shown + " · not 24 yet";
   }
-  if (clicked === "=") {
-    // document.getElementById("priority1").src = "img/openprior.png";
-    calculate(equitionElement); //what if temp is true?
-    if (tempStor) {
-      // equitionElement = "(" + equitionElement;
-      return;
-    } else {
-      document.getElementById("priority1").src = "img/openprior.png";
-    }
-  } // inputColect(equitionElement);
-} // function inputColect end here
+  playSound("audio/button-click.mp3");
+}
 
 function calculate(input) {
   input = input.join("");
@@ -468,7 +664,7 @@ function calculate(input) {
       // if (flag2 < 4) {
       // }
       equitionElement = [];
-      inputColect(output);
+      inputColect(output, true);
     }
   }
   // return output;
@@ -498,10 +694,11 @@ function calculate(input) {
 function inputRemove() {
   equitionArray = [];
   equitionElement = [];
+  displayTokens = [];
   nRecord = [];
   document.getElementById("priority1").src = "img/openprior.png";
   document.getElementById("result").value = equitionElement;
-  for (let m = 0; m < 4; m++) {
+  document.getElementById("rank").textContent = "";  for (let m = 0; m < 4; m++) {
     document.getElementById(cardNumber[m]).src = cardsOnTable[m].image;
     cardsOnTable[m].faceup = true;
     flag2 = 0;
@@ -527,31 +724,38 @@ f.ooo = [[[f.mlt], [f.div], [f.mod], [f.exp]], [[f.add], [f.sub]]];
 // let rank = "yourScor";
 let yourName = "YOU";
 function uGotIt() {
+  if (roundSolved) return;
+  roundSolved = true;
   clearInterval(interval);
   let timeOnFinish = timer;
   timesYouGot++;
   timeUsed = timeUsed + timeOnFinish;
-  // yourScor = Math.floor((timesYouGot / gameYouPlay) * 100) + "%";
-  document.getElementById("rank").innerHTML =
-    "Slvd " + "in " + timeOnFinish + "'";
-  // console.log(timeOnFinish);
-  let click = new Audio();
-  click.src = "audio/instrument1.mp3";
-  click.play();
-  equitionArray = reArray(nRecord);
-  nRecord = [];
-  document.getElementById("result").value = equitionArray;
-  equitionElement = equitionArray;
-  let x = document.getElementById("slogan");
-  x.style.color = "white";
-  x.innerHTML = "Awesome!!";
+  stats.solved++;
+  stats.streak++;
+  if (stats.best === null || timeOnFinish < stats.best) {
+    stats.best = timeOnFinish;
+  }
+  saveStats();
+  renderStats();
 
-  // setTimeout(function() {
-  //   // x.style.color = "blue";
-  //   // x.innerHTML = "Keep going!";
-  //   flag1 = 1;
-  //   autoDisplay();
-  // }, 5000);
+  const rank = document.getElementById("rank");
+  rank.textContent = "Solved in " + timeOnFinish + "s";
+  if (stats.streak > 1) {
+    rank.textContent += " · 🔥 " + stats.streak;
+  }
+
+  playSound("audio/instrument1.mp3");
+  document.getElementById("result").value =
+    (formatExpression(displayTokens) || equitionElement.join(" ")) + " = 24";
+  const x = document.getElementById("slogan");
+  x.style.color = "white";
+  x.innerHTML = stats.streak >= 3 ? "On fire!!" : "Awesome!!";
+
+  // Roll straight into the next hand so the game keeps a nice rhythm.
+  const token = roundToken;
+  setTimeout(function() {
+    if (token === roundToken) start();
+  }, 2600);
 }
 
 function reArray(nRecord) {
@@ -574,7 +778,6 @@ function reArray(nRecord) {
     if (k + 1 === n && nRecord[k] !== "=") {
       // if (k === n && nRecord[k] !== "=") {
       // equitionArray.push(nRecord[k]);
-      console.log(equitionArray);
       equitionArray[equitionArray.length] = nRecord[k];
     }
   }
@@ -597,6 +800,22 @@ function reArray(nRecord) {
 let pauseFlag = false;
 let temp;
 let timer;
+let showTime = "00:00:00";
+
+function setTimerDisplay(seconds) {
+  const total = Math.max(0, Math.floor(seconds) || 0);
+  const second = total % 60;
+  const min = Math.floor(total / 60) % 60;
+  const hour = Math.floor(total / 3600) % 24;
+  showTime =
+    ("0" + hour).slice(-2) +
+    ":" +
+    ("0" + min).slice(-2) +
+    ":" +
+    ("0" + second).slice(-2);
+  const el = document.getElementById("value");
+  if (el) el.textContent = showTime;
+}
 
 function pause() {
   if (pauseFlag) {
@@ -609,21 +828,9 @@ function pause() {
 
 function wait(t) {
   timer = t;
-  let second = 0;
-  let min = 0;
-  let hour = 0;
   interval = setInterval(function() {
     timer++;
-    second = timer % 60;
-    min = Math.floor(timer / 60) % 60;
-    hour = Math.floor(timer / 3600) % 24;
-    showTime =
-      ("0" + hour).slice(-2) +
-      ":" +
-      ("0" + min).slice(-2) +
-      ":" +
-      ("0" + second).slice(-2);
-    document.getElementById("value").innerHTML = showTime;
+    setTimerDisplay(timer);
     if (pauseFlag === true) {
       clearInterval(interval);
     }
@@ -631,25 +838,302 @@ function wait(t) {
 }
 
 function instruction() {
-  let click = new Audio();
-  click.src = "audio/computerWork.mp3";
-  click.play();
-  let cResult1;
-  // setTimeout(function() {
+  if (roundSolved) return;
+  playSound("audio/computerWork.mp3");
+  let solution;
   if (flag) {
-    let i = Math.floor(Math.random() * 52);
-    robertKnow(findOut.numberArray[i]);
+    // Idle attract mode: show a random worked example.
+    const i = Math.floor(Math.random() * findOut.numberArray.length);
+    solution = robertKnow(findOut.numberArray[i]);
   } else {
-    cResult1 = robertKnow(oringinalNmbArray);
+    if (!oringinalNmbArray || oringinalNmbArray.length < 4) return;
+    solution = robertKnow(oringinalNmbArray);
+    roundRevealed = true;
+    if (stats.streak !== 0) {
+      stats.streak = 0;
+      saveStats();
+      renderStats();
+    }
   }
-  if (!cResult1) {
-    cResult1 = "Sorry, no solution !";
-    flag1 = 1;
-    autoDisplay();
+  if (!solution) solution = "No solution for this hand";
+  document.getElementById("result").value = solution;
+  document.getElementById("rank").textContent = flag
+    ? "Example solution"
+    : "Solution revealed";
+}
+
+// Expose functions to global scope for inline onclick handlers in HTML
+window.start = start;
+window.reDo = reDo;
+window.nmbrSelect = nmbrSelect;
+window.inputColect = inputColect;
+window.inputRemove = inputRemove;
+window.priorUsed = priorUsed;
+window.instruction = instruction;
+
+// ---------------------------------------------------------------------------
+// UI: player guide, sound toggle, stats and keyboard shortcuts
+// ---------------------------------------------------------------------------
+const guideModal = document.getElementById("guideModal");
+const guideBtn = document.getElementById("guideBtn");
+const guideClose = document.getElementById("guideClose");
+const soundBtn = document.getElementById("soundBtn");
+const installModal = document.getElementById("installModal");
+const installBtn = document.getElementById("installBtn");
+const installClose = document.getElementById("installClose");
+const installNow = document.getElementById("installNow");
+const qrImage = document.getElementById("qrImage");
+const qrUrl = document.getElementById("qrUrl");
+const qrNote = document.getElementById("qrNote");
+const resultInput = document.getElementById("result");
+let installPrompt = null;
+let qrRenderedFor = "";
+
+function renderStats() {
+  const games = document.getElementById("statGames");
+  if (!games) return;
+  games.textContent = stats.games;
+  document.getElementById("statSolved").textContent = stats.solved;
+  document.getElementById("statStreak").textContent = stats.streak;
+  document.getElementById("statBest").textContent =
+    stats.best === null ? "—" : stats.best + "s";
+}
+
+function updateSoundButton() {
+  if (!soundBtn) return;
+  soundBtn.textContent = soundMuted ? "🔇" : "🔊";
+  const label = soundMuted ? "Turn sound on" : "Mute sound";
+  soundBtn.setAttribute("aria-label", label);
+  soundBtn.title = label;
+}
+
+function openGuide() {
+  renderStats();
+  guideModal.hidden = false;
+  document.body.classList.add("modal-open");
+  if (guideClose) guideClose.focus();
+}
+
+function closeGuide() {
+  guideModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  if (guideBtn) guideBtn.focus();
+}
+
+if (guideBtn) guideBtn.addEventListener("click", openGuide);
+if (guideClose) guideClose.addEventListener("click", closeGuide);
+const guidePlay = document.getElementById("guidePlay");
+if (guidePlay) {
+  guidePlay.addEventListener("click", () => {
+    closeGuide();
+    start();
+    const result = document.getElementById("result");
+    if (result) result.focus({ preventScroll: true });
+  });
+}
+if (guideModal) {
+  guideModal.addEventListener("click", (event) => {
+    if (event.target === guideModal) closeGuide();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Install app (PWA) guide with a QR code for the current page
+// ---------------------------------------------------------------------------
+function shareUrl() {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.search = "";
+  return url.href;
+}
+
+function renderQr() {
+  if (!qrImage) return;
+  const url = shareUrl();
+  if (qrRenderedFor === url) return;
+  try {
+    const code = qrcode(0, "M");
+    code.addData(url);
+    code.make();
+    qrImage.src = code.createDataURL(6, 4);
+    qrRenderedFor = url;
+    if (qrUrl) qrUrl.textContent = url.replace(/^https?:\/\//, "");
+    if (qrNote) {
+      const local = ["localhost", "127.0.0.1", "::1"].includes(
+        window.location.hostname
+      );
+      qrNote.textContent = local
+        ? "This QR points to a local address. Publish the game (or use your computer's LAN address) so a phone can reach it."
+        : "Scan the code with your phone camera to open the game, then install it from the browser menu.";
+    }
+  } catch (e) {
+    if (qrNote) {
+      qrNote.textContent =
+        "Could not generate the QR code. Open this page on your phone instead.";
+    }
   }
-  setTimeout(function() {
-    // }, 1000);
-    let showUp = document.getElementById("result");
-    showUp.value = cResult1;
-  }, 4000);
+}
+
+function openInstall() {
+  if (!installModal) return;
+  renderQr();
+  if (installNow) installNow.hidden = !installPrompt;
+  installModal.hidden = false;
+  document.body.classList.add("modal-open");
+  if (installClose) installClose.focus();
+}
+
+function closeInstall() {
+  if (!installModal) return;
+  installModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  if (installBtn) installBtn.focus();
+}
+
+if (installBtn) installBtn.addEventListener("click", openInstall);
+if (installClose) installClose.addEventListener("click", closeInstall);
+if (installModal) {
+  installModal.addEventListener("click", (event) => {
+    if (event.target === installModal) closeInstall();
+  });
+}
+
+// Hide the install button when the game is already installed as an app.
+try {
+  if (
+    installBtn &&
+    (window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone)
+  ) {
+    installBtn.hidden = true;
+  }
+} catch (e) {
+  /* ignore */
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  if (installNow) installNow.hidden = false;
+});
+
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  if (installNow) installNow.hidden = true;
+  if (installBtn) installBtn.hidden = true;
+});
+
+if (installNow) {
+  installNow.addEventListener("click", async () => {
+    if (!installPrompt) {
+      closeInstall();
+      return;
+    }
+    installPrompt.prompt();
+    try {
+      await installPrompt.userChoice;
+    } catch (e) {
+      /* ignore */
+    }
+    installPrompt = null;
+    installNow.hidden = true;
+  });
+}
+
+function toggleSound() {
+  soundMuted = !soundMuted;
+  try {
+    localStorage.setItem("poker24.muted", soundMuted ? "1" : "0");
+  } catch (e) {
+    /* ignore */
+  }
+  updateSoundButton();
+  if (!soundMuted) playSound("audio/click.wav");
+}
+
+if (soundBtn) soundBtn.addEventListener("click", toggleSound);
+
+// The expression box doubles as a start button while it shows the prompt.
+if (resultInput) {
+  resultInput.addEventListener("click", () => {
+    if (!attracting && resultInput.value === START_PROMPT) start();
+  });
+}
+
+// Mouse/touch users should not keep a game button focused after clicking it,
+// otherwise Enter would re-activate that button instead of checking the answer.
+// Keyboard-generated clicks (detail === 0) keep focus for accessibility.
+document.addEventListener("click", (event) => {
+  if (event.detail === 0) return;
+  const button =
+    event.target && event.target.closest ? event.target.closest("button") : null;
+  if (button && !button.closest(".modal") && !button.closest(".topbar")) {
+    button.blur();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (guideModal && !guideModal.hidden) {
+      closeGuide();
+      return;
+    }
+    if (installModal && !installModal.hidden) {
+      closeInstall();
+      return;
+    }
+  }
+  if (
+    (guideModal && !guideModal.hidden) ||
+    (installModal && !installModal.hidden)
+  ) {
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  // Let a focused button handle Enter/Space itself (avoids double activation).
+  const tag = event.target && event.target.tagName;
+  if ((event.key === "Enter" || event.key === " ") && tag === "BUTTON") return;
+
+  const key = event.key;
+  if (key >= "1" && key <= "4") {
+    nmbrSelect(Number(key) - 1);
+  } else if (key === "+" || key === "-" || key === "/") {
+    inputColect(key);
+  } else if (key === "*" || key.toLowerCase() === "x") {
+    inputColect("*");
+  } else if (key === "(") {
+    priorUsed();
+  } else if (key === "=" || key === "Enter") {
+    if (!attracting && resultInput && resultInput.value === START_PROMPT) {
+      start();
+    } else {
+      inputColect("=");
+    }
+  } else if (key === "Backspace" || key === "Delete") {
+    inputRemove();
+  } else if (key.toLowerCase() === "n") {
+    start();
+  } else if (key.toLowerCase() === "m") {
+    toggleSound();
+  } else if (key === "?") {
+    openGuide();
+  } else {
+    return;
+  }
+  event.preventDefault();
+});
+
+document.addEventListener("pointerdown", noteActivity, true);
+document.addEventListener("keydown", noteActivity, true);
+
+updateSoundButton();
+renderStats();
+scheduleIdleAttract(ATTRACT_FIRST_DELAY);
+
+// Offline support / installability: production builds only, so the dev server
+// never serves a stale service worker.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
 }

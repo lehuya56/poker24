@@ -1,0 +1,27 @@
+{
+  "name": "Poker 24 — make 24 from four cards",
+  "short_name": "Poker 24",
+  "description": "A fast, friendly math card game. Combine four cards with +, −, ×, ÷ to reach exactly 24.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#2f6b2f",
+  "theme_color": "#2f6b2f",
+  "lang": "en",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

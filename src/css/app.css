@@ -1,0 +1,546 @@
+/* ---------------------------------------------------------------------------
+   Poker 24 — additions on top of the original Cordova styles.
+   Kept in a separate file so the legacy styles stay intact.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --accent: #5fe43f;
+  --poker-green: #2f6b2f;
+  --ink: #1c2a1c;
+}
+
+/* Top-right tools: sound + player guide ---------------------------------- */
+.topbar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1b3a1b;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, background 0.12s ease;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.icon-btn:hover {
+  transform: translateY(-1px);
+  background: #fff;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn:focus-visible,
+.modal button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Player guide modal ------------------------------------------------------ */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px
+    max(16px, env(safe-area-inset-bottom));
+  background: rgba(8, 20, 8, 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: min(88dvh, 900px);
+  overflow: auto;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 28px clamp(18px, 4vw, 40px) 24px;
+  text-align: left;
+  text-transform: none;
+  line-height: 1.55;
+  font-size: 15px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-card h2 {
+  font-size: clamp(22px, 4vw, 30px);
+  margin: 0 28px 6px 0;
+  color: #24521f;
+}
+
+.modal-card h3 {
+  margin: 22px 0 6px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--poker-green);
+}
+
+.modal-card p {
+  margin: 0 0 10px;
+}
+
+.modal-card ul,
+.modal-card ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.modal-card li {
+  margin: 4px 0;
+}
+
+.lede {
+  font-size: 17px;
+  color: #335533;
+}
+
+.example {
+  background: #eef9ea;
+  border-left: 4px solid var(--accent);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.guide-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.guide-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.guide-list li > span:first-child {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f0f4ee;
+  font-size: 14px;
+}
+
+.keys {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid #c9d3c7;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #f7faf6;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f3ef;
+  color: #334;
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.modal-close:hover {
+  background: #e3e8e1;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.stats-grid > div {
+  background: #f4f8f2;
+  border: 1px solid #e0e8dc;
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: #24521f;
+}
+
+.stat-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #58735a;
+}
+
+.fineprint {
+  font-size: 12px;
+  color: #6b7d6c;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.primary-btn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--poker-green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 22px;
+  cursor: pointer;
+  text-transform: none;
+}
+
+.primary-btn:hover {
+  background: #3a7f3a;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 16px 16px;
+  z-index: 200;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1c2a1c;
+  text-align: center;
+  text-transform: none;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Install App button (top-left) ------------------------------------------- */
+.install-btn {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1b3a1b;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.install-btn:hover {
+  transform: translateY(-1px);
+  background: #fff;
+}
+
+.install-btn:active {
+  transform: scale(0.96);
+}
+
+.install-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.install-btn[hidden] {
+  display: none;
+}
+
+/* Install guide modal ------------------------------------------------------ */
+.install-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(180px, 0.8fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.install-steps h3:first-child {
+  margin-top: 0;
+}
+
+.qr-box {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e0e8dc;
+  border-radius: 14px;
+  background: #f8fbf7;
+  text-align: center;
+}
+
+.qr-box img {
+  display: block;
+  width: min(190px, 100%);
+  height: auto;
+  margin: 0 auto 8px;
+  border-radius: 6px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.qr-box figcaption {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #58735a;
+}
+
+#qrUrl {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #6b7d6c;
+  word-break: break-all;
+}
+
+.guide-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #f0f4ee;
+  object-fit: contain;
+  box-sizing: border-box;
+}
+
+/* Layout: title, then the three top buttons, then the playing board.
+   This pulls the board up close to the buttons instead of leaving a large gap. */
+.app.container {
+  height: 100dvh;
+  min-height: 100dvh;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+/* Cordova's empty deviceready holder should not take a grid row. */
+#deviceready {
+  display: none;
+}
+
+/* The legacy rules used an invalid `grid-row: 0/1`, which pushed the title
+   into the bottom row. Place it explicitly at the top of the board. */
+#slogan {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: start;
+  justify-self: center;
+  z-index: 2;
+  margin: max(6px, env(safe-area-inset-top)) 0 0;
+  font-size: clamp(20px, 4.5vw, 60px);
+  line-height: 1.05;
+}
+
+.doMath {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  align-self: center;
+  padding: 4px 0 6px;
+}
+
+.img_align {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  align-self: start;
+}
+
+/* Keep button artwork at its natural aspect ratio. */
+#unDo img,
+#begin img,
+.instruction img,
+#operators img {
+  height: auto;
+}
+
+#cardOne,
+#cardTwo,
+#cardThree,
+#cardFour {
+  width: min(clamp(64px, 20vw, 200px), 26vh);
+  height: auto;
+}
+
+#result {
+  width: min(78vw, 350px);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#result.prompt {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#result.prompt:hover {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+#timer {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+#value {
+  font-size: clamp(16px, 2.4vw, 2rem);
+}
+
+#rank {
+  font-size: clamp(14px, 2.2vw, 2rem);
+  max-width: 64vw;
+  text-align: right;
+  word-break: break-word;
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    top: 6px;
+    right: 6px;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
+  .doMath {
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .install-btn {
+    top: 6px;
+    left: 6px;
+    gap: 4px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  #slogan {
+    padding-inline: 100px;
+  }
+
+  .jackCards {
+    gap: 2px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .install-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-box {
+    order: -1;
+  }
+}
+
+@media (max-width: 380px) {
+  .install-btn .install-label {
+    font-size: 0;
+  }
+
+  .install-btn .install-label::after {
+    content: "Install";
+    font-size: 12px;
+  }
+
+  #slogan {
+    padding-inline: 86px;
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  #slogan {
+    font-size: clamp(18px, 3vw, 32px);
+  }
+
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: clamp(64px, 13vw, 130px);
+  }
+
+  .topbar {
+    top: 4px;
+    right: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
