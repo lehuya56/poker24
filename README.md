@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lehuya56.github.io/poker24/"><strong>▶ Play Poker 24</strong></a>
+  <a href="https://poker24.icoolpon.com/"><strong>▶ Play Poker 24</strong></a>
 </p>
 
 <p align="center">
@@ -253,16 +253,15 @@ choose **GitHub Actions** as the source. The relative base means it works at
 
 ### Custom domain (poker24.icoolpon.com)
 
-The recommended address is **https://poker24.icoolpon.com/**. At the DNS provider
-for `icoolpon.com` (GoDaddy in this case), add:
+The game is live at **https://poker24.icoolpon.com/**. The DNS record at the
+domain provider for `icoolpon.com` is:
 
 | Type | Name | Value | TTL |
 | ---- | ---- | ----- | --- |
 | CNAME | `poker24` | `lehuya56.github.io` | 1 hour |
 
-Do not proxy this record (Cloudflare users: set it to **DNS only**). Once DNS
-resolves, set the custom domain in **Settings → Pages** (or add a `CNAME` file
-containing `poker24.icoolpon.com` to the build) and enable **Enforce HTTPS**.
+Do not proxy this record (Cloudflare users: set it to **DNS only**). GitHub Pages
+is configured with this custom domain and `src/public/CNAME`; HTTPS is enforced.
 
 ### Any other static host
 
