@@ -911,7 +911,10 @@ function renderStats() {
 
 function updateSoundButton() {
   if (!soundBtn) return;
-  soundBtn.textContent = soundMuted ? "🔇" : "🔊";
+  const onIcon = soundBtn.querySelector(".sound-on");
+  const offIcon = soundBtn.querySelector(".sound-off");
+  if (onIcon) onIcon.hidden = soundMuted;
+  if (offIcon) offIcon.hidden = !soundMuted;
   const label = soundMuted ? "Turn sound on" : "Mute sound";
   soundBtn.setAttribute("aria-label", label);
   soundBtn.title = label;

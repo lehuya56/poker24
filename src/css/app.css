@@ -39,6 +39,16 @@
   touch-action: manipulation;
 }
 
+.icon-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.icon-btn svg[hidden] {
+  display: none;
+}
+
 .icon-btn:hover {
   transform: translateY(-1px);
   background: #fff;
@@ -518,20 +528,173 @@ body.modal-open {
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
+  .app.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  /* The slogan costs vertical space on short screens; the controls matter more. */
   #slogan {
-    font-size: clamp(18px, 3vw, 32px);
+    display: none;
+  }
+
+  .doMath {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .doMath img {
+    width: 46px;
+    height: auto;
+  }
+
+  .img_align {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+    grid-template-rows: auto auto auto;
+  }
+
+  #operators img {
+    width: 42px;
+    height: auto;
+  }
+
+  #result {
+    width: min(60vw, 320px);
+    height: 32px;
+    font-size: 20px;
   }
 
   #cardOne,
   #cardTwo,
   #cardThree,
   #cardFour {
-    width: clamp(64px, 13vw, 130px);
+    width: clamp(56px, 10.5vw, 84px);
+  }
+
+  .jackCards {
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* Reveal all four cards immediately. */
+  .delay-1s {
+    animation-delay: 0.05s !important;
+  }
+
+  .delay-2s {
+    animation-delay: 0.1s !important;
+  }
+
+  .delay-3s {
+    animation-delay: 0.15s !important;
   }
 
   .topbar {
-    top: 4px;
-    right: 4px;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .install-btn {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  #value,
+  #rank {
+    font-size: 1.1rem;
+  }
+}
+
+/* Phones in portrait: centre the three buttons + operators + cards as one
+   group in the space under the title, instead of stacking everything at the
+   top and leaving a large empty area below. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .app.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #slogan {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: max(56px, calc(env(safe-area-inset-top) + 52px));
+    padding-inline: 8px;
+    font-size: clamp(18px, 5vw, 26px);
+  }
+
+  /* Keep the title readable on phones instead of the endless 3D flip. */
+  #slogan.infinite {
+    animation: none !important;
+  }
+
+  .doMath {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 0 0 6px;
+  }
+
+  .img_align {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-bottom: auto;
+    /* Let the card row shrink to the actual card height instead of leaving
+       200px of empty space inside the group. */
+    grid-template-rows: auto auto auto;
+  }
+
+  #cardOne,
+  #cardTwo,
+  #cardThree,
+  #cardFour {
+    width: min(22vw, 26vh);
+  }
+
+  .jackCards {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Don't leave a card invisible for 3 seconds while the demo deals. */
+  .delay-1s {
+    animation-delay: 0.08s !important;
+  }
+
+  .delay-2s {
+    animation-delay: 0.16s !important;
+  }
+
+  .delay-3s {
+    animation-delay: 0.24s !important;
+  }
+
+  .topbar {
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+  }
+
+  .install-btn {
+    top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
   }
 }
 
