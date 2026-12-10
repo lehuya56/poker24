@@ -210,8 +210,10 @@ directory and `NPM_FLAGS=--ignore-scripts`.
 ### GitHub Pages
 
 `.github/workflows/deploy-pages.yml` builds and publishes the game whenever you
-push to `main`. In **Settings → Pages**, choose **GitHub Actions** as the source.
-The relative base means it works at `https://<user>.github.io/<repo>/`.
+push to your default branch (`master` in this repository, `main` also works).
+It can enable GitHub Pages automatically; if not, open **Settings → Pages** and
+choose **GitHub Actions** as the source. The relative base means it works at
+`https://<user>.github.io/<repo>/`.
 
 ### Any other static host
 
