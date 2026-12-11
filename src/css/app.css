@@ -254,6 +254,7 @@ kbd {
 .modal-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   margin-top: 18px;
 }
 
@@ -271,6 +272,22 @@ kbd {
 
 .primary-btn:hover {
   background: #3a7f3a;
+}
+
+.secondary-btn {
+  border: 1px solid #c9d3c7;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--poker-green);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 22px;
+  cursor: pointer;
+  text-transform: none;
+}
+
+.secondary-btn:hover {
+  background: #f0f4ee;
 }
 
 body.modal-open {

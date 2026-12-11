@@ -73,8 +73,8 @@
     <link rel="manifest" href="manifest.webmanifest" />
 
     <title>Poker 24 by iCoolPON</title>
-    <script type="module" crossorigin src="./assets/index-C8e5d-An.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BkXVj9FQ.css">
+    <script type="module" crossorigin src="./assets/index-BtKUxYn0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index--0tL3smc.css">
   </head>
   <body>
 
@@ -328,14 +328,16 @@
       hidden
     >
       <div class="modal-card">
-        <button
-          type="button"
-          id="guideClose"
+        <a
+          id="guideHome"
           class="modal-close"
-          aria-label="Close guide"
+          href="https://icoolpon.com/?utm_source=poker24&amp;utm_medium=guide&amp;utm_campaign=back"
+          aria-label="Back to iCoolPON"
+          title="Back to iCoolPON"
+          data-outbound="guide_x"
         >
           ✕
-        </button>
+        </a>
 
         <h2 id="guideTitle">📄 How to play Poker 24</h2>
         <p class="lede">
@@ -486,6 +488,9 @@
         </ul>
 
         <div class="modal-actions">
+          <button type="button" id="guideClose" class="secondary-btn">
+            Close
+          </button>
           <button type="button" id="guidePlay" class="primary-btn">
             Play a hand
           </button>
