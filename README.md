@@ -157,9 +157,14 @@ Pressing `=` calls `checkAnswer()`:
 
 1. `evaluateTokens()` parses the token list with a small recursive-descent parser
    (standard precedence, parentheses, decimals from division).
-2. The answer is correct only when **every card was used** (`flag2 === 4`) and
+2. If fewer than four cards have been used, a valid calculation becomes an
+   intermediate **step**: its result replaces the expression, is stored in
+   `stepHistory`, and can be combined with the remaining cards. This lets a
+   player evaluate `12 ÷ 2 = 6`, then `6 − 4 = 2`, then `2 × 12 = 24` without
+   parentheses.
+3. The answer is correct only when **every card was used** (`flag2 === 4`) and
    the value is **exactly 24** (within floating-point tolerance).
-3. A correct answer calls `uGotIt()`, which stops the clock, updates local
+4. A correct answer calls `uGotIt()`, which stops the clock, updates local
    stats, celebrates, and deals the next hand after 2.6 s.
 
 A revealed solution marks the round as "revealed", so entering 24 afterwards is
@@ -178,8 +183,9 @@ Stats never leave the device.
 
 ### Idle demo mode
 
-`scheduleIdleAttract()` starts a demo 10 seconds after load and again after 30
-seconds without input. While active, `showDemoHand()` flips four random cards and
+`scheduleIdleAttract()` starts a demo 10 seconds after load and again after 90
+seconds without input while a hand is active (3× the original 30-second wait,
+so a player has more time to think). While active, `showDemoHand()` flips four random cards and
 prints a valid solution every 30 seconds. Activity is detected by
 `noteActivity()` (capture-phase `pointerdown`/`keydown` listeners); the first
 interaction stops the demo and returns to the start screen. A demo never starts

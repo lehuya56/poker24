@@ -22,7 +22,8 @@ You do not have to use every operator, but you **must use every card**.
 3. Tap an operator (`+ − × ÷`) between numbers.
 4. Use the parentheses button to open a group; tap it again after a number
    to close the group (groups can be nested).
-5. Press `=` to check your answer.
+5. Press `=` to check your answer. Before all four cards are used, a complete
+   calculation becomes a step — keep going with the result.
 6. Reach 24 with all four cards to win the hand.
 
 The next hand is dealt automatically after a short celebration, or press the
@@ -35,6 +36,21 @@ Cards **3, 8, 2, 1**:
 ```text
 3 × 8 × (2 − 1) = 24
 ```
+
+### Working in steps
+
+You do not have to type the whole expression at once. Press `=` after part of a
+calculation to turn it into a step:
+
+```text
+Cards 12, 2, 4, 12
+12 ÷ 2 = 6       (press =)
+6 − 4 = 2        (press =)
+2 × 12 = 24      (press =)
+```
+
+The steps appear in a strip under the expression box, so you can check your
+work as you go. A step is not a win until all four cards have been used.
 
 ## The three top buttons
 
@@ -121,6 +137,8 @@ For grown-ups:
 - Try to build a **1** (for example `5 − 4`) to keep a useful number intact.
 - Parentheses can be nested: the button opens a group, then closes it after a
   number.
+- Work in steps instead of parentheses: press `=` on a partial calculation to
+  keep its result, then continue with the remaining cards.
 - Division can be powerful: `8 ÷ (1 ÷ 3)` is 24.
 - If a hand feels impossible, press `24` for one solution, then start a fresh
   hand. Even the best players get stuck sometimes.

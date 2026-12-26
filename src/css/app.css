@@ -477,6 +477,42 @@ body.modal-open {
   background: rgba(255, 255, 255, 0.95);
 }
 
+/* Step-by-step calculation */
+.input {
+  flex-direction: column;
+  gap: 3px;
+  opacity: 1;
+}
+
+#result {
+  opacity: 0.82;
+}
+
+.steps {
+  max-width: min(78vw, 350px);
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.34);
+  color: #f0fdf4;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.steps[hidden] {
+  display: none;
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .steps {
+    font-size: 11px;
+    padding: 2px 8px;
+    line-height: 1.25;
+  }
+}
+
 #timer {
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));

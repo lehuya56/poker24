@@ -117,11 +117,29 @@ function evaluateTokens(tokens) {
 
 function formatExpression(tokens) {
   if (!tokens || !tokens.length) return "";
+  const symbols = { "-": "−", "*": "×", "/": "÷" };
   return tokens
-    .map((token) => String(token))
+    .map((token) => {
+      if (typeof token === "number") return formatNumber(token);
+      return symbols[token] || String(token);
+    })
     .join(" ")
     .replace(/\(\s+/g, "(")
     .replace(/\s+\)/g, ")");
+}
+
+function renderSteps() {
+  const el = document.getElementById("steps");
+  if (!el) return;
+  if (!stepHistory.length) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  el.hidden = false;
+  el.textContent = stepHistory
+    .map((step) => `${step.expression} = ${formatNumber(step.result)}`)
+    .join("  →  ");
 }
 
 // cordova start
@@ -171,6 +189,8 @@ function reset() {
   equitionArray = [];
   equitionElement = [];
   displayTokens = [];
+  stepHistory = [];
+  renderSteps();
   // oringinalNmbArray = [];
   imageArray = [];
   oringinalNmbArray = [];
@@ -226,6 +246,7 @@ let equitionElement = [];
 let equitionArray = [];
 let tempStor = [];
 let displayTokens = [];
+let stepHistory = [];
 let imageArray = [];
 let k = 0;
 let cardsOnTable = [];
@@ -285,7 +306,7 @@ function preShow(tempArray) {
 }
 
 const ATTRACT_FIRST_DELAY = 10000;
-const ATTRACT_IDLE_DELAY = 30000;
+const ATTRACT_IDLE_DELAY = 90000;
 const ATTRACT_DEMO_INTERVAL = 30000;
 const START_PROMPT = "▶ START Game";
 
@@ -611,33 +632,64 @@ function inputColect(clicked, internal) {
 } // function inputColect end here
 
 // Evaluate the current expression when the player presses "=".
+// With fewer than four cards used, a valid calculation becomes an intermediate
+// step: its result replaces the expression and can be used in the next step.
 function checkAnswer() {
+  const rank = document.getElementById("rank");
   if (equitionElement.length < 1) {
     playSound("audio/button-click.mp3");
     return;
   }
+
+  const hasOperator = equitionElement.some((token) => isBinaryOperator(token));
+  if (!hasOperator || equitionElement.length < 3) {
+    playSound("audio/button-click.mp3");
+    if (equitionElement.length) {
+      rank.textContent = "Add another number and operator, then press =";
+    }
+    return;
+  }
+
   const value = evaluateTokens(equitionElement);
-  const rank = document.getElementById("rank");
   if (value === null) {
     playSound("audio/button-click.mp3");
     rank.textContent = "That expression isn't finished";
     return;
   }
+
   const shown = formatNumber(value);
   const usedAllCards = flag2 === 4;
+  const expression = formatExpression(equitionElement);
 
-  if (usedAllCards && !roundRevealed && Math.abs(value - 24) < 1e-9) {
+  if (!usedAllCards) {
+    if (!Number.isFinite(value)) {
+      playSound("audio/button-click.mp3");
+      rank.textContent = "That step isn't a finite number";
+      return;
+    }
+
+    stepHistory.push({ expression, result: value });
+    renderSteps();
+
+    equitionElement = [value];
+    displayTokens = [value];
+    tempStor = [];
+    document.getElementById("result").value = shown;
+    updateParenIcon();
+    playSound("audio/button-click.mp3");
+    rank.textContent =
+      "Step " + stepHistory.length + ": " + expression + " = " + shown;
+    return;
+  }
+
+  if (!roundRevealed && Math.abs(value - 24) < 1e-9) {
     uGotIt();
     return;
   }
 
-  const expression =
-    formatExpression(displayTokens) || equitionElement.join(" ");
   document.getElementById("result").value = expression + " = " + shown;
 
-  if (!usedAllCards) {
-    rank.textContent = "= " + shown + " · use all four cards";
-  } else if (Math.abs(value - 24) < 1e-9) {
+  if (Math.abs(value - 24) < 1e-9) {
     rank.textContent = "= 24 · reveal was used, try the next hand";
   } else {
     rank.textContent = "= " + shown + " · not 24 yet";
@@ -698,10 +750,13 @@ function inputRemove() {
   equitionArray = [];
   equitionElement = [];
   displayTokens = [];
+  stepHistory = [];
+  renderSteps();
   nRecord = [];
   document.getElementById("priority1").src = "img/openprior.png";
   document.getElementById("result").value = equitionElement;
-  document.getElementById("rank").textContent = "";  for (let m = 0; m < 4; m++) {
+  document.getElementById("rank").textContent = "";
+  for (let m = 0; m < 4; m++) {
     document.getElementById(cardNumber[m]).src = cardsOnTable[m].image;
     cardsOnTable[m].faceup = true;
     flag2 = 0;
@@ -755,7 +810,7 @@ function uGotIt() {
 
   playSound("audio/instrument1.mp3");
   document.getElementById("result").value =
-    (formatExpression(displayTokens) || equitionElement.join(" ")) + " = 24";
+    formatExpression(displayTokens) + " = 24";
   const x = document.getElementById("slogan");
   x.style.color = "white";
   x.innerHTML = stats.streak >= 3 ? "On fire!!" : "Awesome!!";

@@ -73,8 +73,8 @@
     <link rel="manifest" href="manifest.webmanifest" />
 
     <title>Poker 24 by iCoolPON</title>
-    <script type="module" crossorigin src="./assets/index-BtKUxYn0.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index--0tL3smc.css">
+    <script type="module" crossorigin src="./assets/index-C34GcRmg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-yvp0FqqC.css">
   </head>
   <body>
 
@@ -295,6 +295,7 @@
           aria-label="Your expression"
           title="Click to start a hand"
         />
+        <div id="steps" class="steps" aria-live="polite" hidden></div>
       </div>
 
       <div class="jackCards">
@@ -385,7 +386,12 @@
             Use the parentheses button to open a group; tap it again after a
             number to close the group (groups can be nested).
           </li>
-          <li>Press <kbd>=</kbd> to check your answer.</li>
+          <li>
+            Press <kbd>=</kbd> to check your answer. Before all four cards are
+            used, a complete calculation becomes a step: for example
+            <strong>12 ÷ 2 = 6</strong>, then keep going with
+            <strong>6 − 4 = 2</strong>, then <strong>2 × 12 = 24</strong>.
+          </li>
           <li>Get 24 using all four cards to win the hand.</li>
         </ol>
 
@@ -393,6 +399,11 @@
         <p class="example">
           Cards <strong>3, 8, 2, 1</strong> →
           <strong>3 × 8 × (2 − 1) = 24</strong>
+        </p>
+        <p class="example">
+          Or work in steps without parentheses:
+          <strong>12 ÷ 2 = 6</strong>, then <strong>6 − 4 = 2</strong>, then
+          <strong>2 × 12 = 24</strong>.
         </p>
 
         <h3>The three top buttons</h3>
